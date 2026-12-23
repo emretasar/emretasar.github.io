@@ -824,7 +824,7 @@ Concurrency vocabulary feels overwhelming because it's usually delivered as a li
 
 Processes, threads, scheduling, preemption and context switches are the OS's answer to the first question. Blocking vs. non-blocking, sync vs. async, and the event loop are answers to the second. Thread pools, event loops and coroutines are the practical tools that come out of those answers, and in Asio they fit together neatly: coroutines on top of an event loop, running on a few threads, with a pool on the side for heavy computing.
 
-*Previously in this series: [RAII in C++](RAII-Blog-Article.md) and [C++ Lambdas](Lambdas-Blog-Article.md). Lambdas show up everywhere in this post as Asio handlers, and RAII is what makes `std::jthread` and work guards clean up after themselves.*
+*Previously in this series: [RAII in C++](/blog/raii-cpp) and [C++ Lambdas](/blog/lambdas-cpp). Lambdas show up everywhere in this post as Asio handlers, and RAII is what makes `std::jthread` and work guards clean up after themselves.*
 
 ### Further reading
 
