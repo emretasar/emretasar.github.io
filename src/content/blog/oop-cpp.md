@@ -1,14 +1,14 @@
 ---
-title: "Object-Oriented Programming in Modern C++ for Beginners: Classes, Constructors, Encapsulation and Polymorphism"
-description: "A plain-language guide to OOP in modern C++: classes and objects, public and private, constructors, destructors and initializer lists, = default and = delete, encapsulation and invariants, inheritance, virtual functions, override, abstract classes, and when to prefer composition, with compilable examples."
+title: "Object-Oriented Programming in Modern C++ for Beginners: Abstraction, Encapsulation, Inheritance and Polymorphism"
+description: "A plain-language guide to OOP in modern C++: classes and objects, public, protected and private, the four principles (abstraction, encapsulation, inheritance and polymorphism), virtual functions, override, abstract classes, and when to prefer composition, with compilable examples and interview-ready definitions."
 publishedAt: 2026-11-21
 draft: false
-tags: [cpp, modern-cpp, oop, classes, inheritance, polymorphism]
+tags: [cpp, modern-cpp, oop, classes, abstraction, encapsulation, inheritance, polymorphism]
 ---
 
-# Object-Oriented Programming in Modern C++ for Beginners: Classes, Constructors, Encapsulation and Polymorphism
+# Object-Oriented Programming in Modern C++ for Beginners: Abstraction, Encapsulation, Inheritance and Polymorphism
 
-> **TL;DR:** A **class** bundles data and the operations on that data into your own type. Keep the data **private** and offer a small set of **public** functions, so the class can protect its rules (its *invariants*). A **constructor** makes sure every object starts in a valid state; a **destructor** cleans up automatically when the object dies. **Inheritance** with **virtual** functions lets you treat different types through one common interface (polymorphism). Use it for real "is-a" relationships only; for everything else, build classes out of other classes (**composition**).
+> **TL;DR:** A **class** bundles data and the operations on that data into your own type. OOP rests on four principles. **Abstraction**: show *what* a class does, hide *how* it does it. **Encapsulation**: keep the data **private** and offer a small set of **public** functions, so the class can protect its rules (its *invariants*). **Inheritance**: build a new class on top of an existing one. **Polymorphism**: treat different types through one common interface, using **virtual** functions. Use inheritance for real "is-a" relationships only; for everything else, build classes out of other classes (**composition**).
 
 Here's a bank account written without classes:
 
@@ -60,50 +60,44 @@ int main()
 
 Now the data and the operations live together, and the class **decides** what's allowed. That's the heart of object-oriented programming (OOP).
 
-This post walks through OOP in modern C++ in four steps: **classes and objects**, **constructors and destructors**, **encapsulation** (designing classes that are hard to misuse), and **inheritance and polymorphism**.
+This post starts with the basics: **classes, objects and access specifiers**. Then it goes through the four principles of OOP one by one: **abstraction**, **encapsulation**, **inheritance** and **polymorphism**. The [conclusion](#conclusion) sums up each principle in a few sentences you can use in an interview.
+
+The details of constructors, destructors, copying and moving have their own post: [Special Member Functions and Rule of 0-3-5](/blog/special-member-functions-cpp).
 
 ## Contents
 
-- [Object-Oriented Programming in Modern C++ for Beginners: Classes, Constructors, Encapsulation and Polymorphism](#object-oriented-programming-in-modern-c-for-beginners-classes-constructors-encapsulation-and-polymorphism)
+- [Object-Oriented Programming in Modern C++ for Beginners: Abstraction, Encapsulation, Inheritance and Polymorphism](#object-oriented-programming-in-modern-c-for-beginners-abstraction-encapsulation-inheritance-and-polymorphism)
   - [Contents](#contents)
   - [1. What is a class?](#1-what-is-a-class)
     - [class vs. struct](#class-vs-struct)
   - [2. Members: data and functions](#2-members-data-and-functions)
     - [Every object has its own state](#every-object-has-its-own-state)
     - [const member functions](#const-member-functions)
-  - [3. public and private](#3-public-and-private)
+  - [3. Access specifiers: public, protected and private](#3-access-specifiers-public-protected-and-private)
+    - [protected: shared with derived classes](#protected-shared-with-derived-classes)
+  - [4. Abstraction: show what, hide how](#4-abstraction-show-what-hide-how)
     - [Interface vs. implementation](#interface-vs-implementation)
     - [Header and source files](#header-and-source-files)
-  - [4. Constructors: starting life in a valid state](#4-constructors-starting-life-in-a-valid-state)
-    - [Several constructors](#several-constructors)
-    - [The default constructor](#the-default-constructor)
-    - [Constructors protect invariants](#constructors-protect-invariants)
-    - [explicit: no surprise conversions](#explicit-no-surprise-conversions)
-  - [5. Member initializer lists](#5-member-initializer-lists)
-    - [Watch the order!](#watch-the-order)
-  - [6. Destructors: cleaning up automatically](#6-destructors-cleaning-up-automatically)
-    - [Why this matters: RAII](#why-this-matters-raii)
-  - [7. = default and = delete](#7--default-and--delete)
-    - [= default: "please generate the normal version"](#-default-please-generate-the-normal-version)
-    - [= delete: "this operation is forbidden"](#-delete-this-operation-is-forbidden)
-  - [8. A first look at copy and move](#8-a-first-look-at-copy-and-move)
-  - [9. Encapsulation: making classes hard to misuse](#9-encapsulation-making-classes-hard-to-misuse)
+  - [5. Encapsulation: making classes hard to misuse](#5-encapsulation-making-classes-hard-to-misuse)
+    - [Start in a valid state](#start-in-a-valid-state)
     - [Protect your invariants](#protect-your-invariants)
     - [Offer operations, not raw data](#offer-operations-not-raw-data)
     - [Signs of a clean interface](#signs-of-a-clean-interface)
-  - [10. Inheritance](#10-inheritance)
+    - [Abstraction vs. encapsulation](#abstraction-vs-encapsulation)
+  - [6. Inheritance](#6-inheritance)
     - [The "is-a" test](#the-is-a-test)
-  - [11. Virtual functions and polymorphism](#11-virtual-functions-and-polymorphism)
+  - [7. Polymorphism and virtual functions](#7-polymorphism-and-virtual-functions)
     - [override: let the compiler check you](#override-let-the-compiler-check-you)
     - [final: no further overriding](#final-no-further-overriding)
     - [The virtual destructor rule](#the-virtual-destructor-rule)
-  - [12. Abstract classes: pure interfaces](#12-abstract-classes-pure-interfaces)
-  - [13. Composition vs. inheritance](#13-composition-vs-inheritance)
+  - [8. Abstract classes: pure interfaces](#8-abstract-classes-pure-interfaces)
+  - [9. Composition vs. inheritance](#9-composition-vs-inheritance)
     - [Why composition is often better](#why-composition-is-often-better)
     - [Flexible composition](#flexible-composition)
-  - [14. Common mistakes](#14-common-mistakes)
-  - [15. Cheat sheet](#15-cheat-sheet)
+  - [10. Common mistakes](#10-common-mistakes)
+  - [11. Cheat sheet](#11-cheat-sheet)
   - [Conclusion](#conclusion)
+    - [The four principles of OOP, interview-ready](#the-four-principles-of-oop-interview-ready)
     - [Further reading](#further-reading)
 
 ## 1. What is a class?
@@ -248,12 +242,19 @@ int main()
 
 > 💡 Good habit: mark every member function that only *reads* as `const`. It documents intent and lets your class be used through `const` references, which is how objects are usually passed around.
 
-## 3. public and private
+## 3. Access specifiers: public, protected and private
 
-**Access specifiers** decide who can use which members:
+**Access specifiers** decide who can use which members. C++ has three:
 
 - **`public:`** members can be used by anyone.
+- **`protected:`** members can be used by the class itself and by classes that inherit from it (*derived classes*).
 - **`private:`** members can only be used by the class's own member functions.
+
+| Who can use the member? | `public` | `protected` | `private` |
+|---|---|---|---|
+| The class itself | ✅ | ✅ | ✅ |
+| A derived class | ✅ | ✅ | ❌ |
+| Everyone else | ✅ | ❌ | ❌ |
 
 An access specifier applies to every member after it, until the next one.
 
@@ -278,9 +279,91 @@ int main()
 }
 ```
 
+### protected: shared with derived classes
+
+`protected` only matters once another class **inherits** from yours (inheritance is explained in section 6). It says: *"derived classes may use this, but the outside world may not."*
+
+```cpp
+#include <iostream>
+
+class Sensor
+{
+public:
+    double value() const { return value_; }   // for everyone
+
+protected:
+    void store(double value)                  // for Sensor and derived classes
+    {
+        if (value >= 0.0)
+            value_ = value;
+    }
+
+private:
+    double value_{0.0};                       // for Sensor only
+};
+
+class DistanceSensor : public Sensor   // DistanceSensor inherits from Sensor
+{
+public:
+    void measure()
+    {
+        store(4.2);        // OK: store() is protected, and this is a derived class
+        // value_ = 4.2;   // error: value_ is private, even for derived classes
+    }
+};
+
+int main()
+{
+    DistanceSensor sensor;
+    sensor.measure();
+    std::cout << sensor.value() << '\n';   // 4.2
+    // sensor.store(1.0);   // error: store() is protected
+}
+```
+
+Notice that the data itself is still `private`. With protected *data*, any derived class could change it freely and skip the check in `store()`. Private data with protected *functions* keeps the base class in control of its own rules.
+
+The simple default rule:
+
+> **Keep data private. Make functions public only if users truly need them, and protected only if derived classes do.**
+
+## 4. Abstraction: show what, hide how
+
+**Abstraction** means showing *what* a class can do and hiding *how* it does it. Think of a coffee machine: you press a button and get coffee. You don't need to know how it heats the water or grinds the beans.
+
+A class can work the same way:
+
+```cpp
+#include <iostream>
+
+class CoffeeMachine
+{
+public:
+    void make_coffee()   // the "button": all that users need to know
+    {
+        heat_water();
+        grind_beans();
+        brew();
+    }
+
+private:                 // the details: hidden from users
+    void heat_water() { std::cout << "heating water\n"; }
+    void grind_beans() { std::cout << "grinding beans\n"; }
+    void brew() { std::cout << "brewing\n"; }
+};
+
+int main()
+{
+    CoffeeMachine machine;
+    machine.make_coffee();   // one simple call
+}
+```
+
+Users call one function. The steps behind it, and their order, are not their problem. You already rely on this every day: you call `push_back()` on a `std::vector` without thinking about how it manages its memory.
+
 ### Interface vs. implementation
 
-This split gives every class two sides:
+Take the `Temperature` class from section 3. Like every class, it has two sides:
 
 - The **interface** is the public part: *what* users can do (`set_celsius`, `celsius`, `fahrenheit`).
 - The **implementation** is the private part: *how* the class does it (storing a `double` in Celsius).
@@ -288,10 +371,6 @@ This split gives every class two sides:
 Users only depend on the interface. So you can change the implementation later without breaking anyone. Maybe you decide to store Kelvin internally: as long as `celsius()` and `fahrenheit()` still return the right numbers, no other code needs to change.
 
 If `celsius_` were public, someone somewhere would write `t.celsius_ = ...`, and you could never change it again.
-
-The simple default rule:
-
-> **Keep data private. Make functions public only if users truly need them.**
 
 ### Header and source files
 
@@ -322,83 +401,17 @@ int Counter::get() const { return value_; }
 
 Other files just `#include "counter.hpp"` and use the class.
 
-## 4. Constructors: starting life in a valid state
+Abstraction can go one step further: a class that describes *only* the "what", with no "how" at all. In C++, you build that with an **abstract class**. It needs virtual functions, so we'll get to it in section 8.
 
-A **constructor** is a special member function that runs **automatically when an object is created**. Its job: put the object into a valid starting state. It has the same name as the class and **no return type** (not even `void`).
+## 5. Encapsulation: making classes hard to misuse
 
-```cpp
-#include <iostream>
-#include <string>
+**Encapsulation** means keeping data and the functions that work on it together in one class, and controlling who can touch that data. It's not secrecy for its own sake. It's about **protecting the rules** of the class, so that it's always in a valid state no matter how it's used.
 
-class Person
-{
-public:
-    Person(const std::string& name, int age)   // constructor
-        : name_{name}, age_{age}
-    {
-    }
+### Start in a valid state
 
-    void print() const { std::cout << name_ << " (" << age_ << ")\n"; }
+An **invariant** is a rule that must *always* be true for a valid object: "the balance is never negative", "width and height are positive", "begin is not after end".
 
-private:
-    std::string name_;
-    int age_;
-};
-
-int main()
-{
-    Person p("Ada", 36);   // the constructor runs right here
-    p.print();             // Ada (36)
-
-    // Person q;           // error: there's no constructor without arguments
-}
-```
-
-With this constructor, it's **impossible** to create a `Person` without a name and age. That's the real power of constructors: they make incomplete objects impossible.
-
-### Several constructors
-
-A class can have several constructors with different parameters (this is called *overloading*):
-
-```cpp
-#include <iostream>
-#include <string>
-
-class Person
-{
-public:
-    Person() = default;                              // no arguments: use the defaults below
-    Person(const std::string& name, int age) : name_{name}, age_{age} {}
-
-    void print() const { std::cout << name_ << " (" << age_ << ")\n"; }
-
-private:
-    std::string name_{"Unknown"};   // default member initializers
-    int age_{0};
-};
-
-int main()
-{
-    Person a;
-    Person b("Grace", 45);
-    a.print();   // Unknown (0)
-    b.print();   // Grace (45)
-}
-```
-
-### The default constructor
-
-A **default constructor** is one that can be called with **no arguments**. Watch out for this rule:
-
-> If you write **any** constructor yourself, the compiler **stops** generating the default one for you.
-
-That's why `Person q;` failed in the first example. If you want both, add `Person() = default;` as shown above.
-
-**Default member initializers** (`int age_{0};`) are the modern way to give members sensible starting values. They're used by every constructor that doesn't set that member itself, so you write the defaults only once.
-
-### Constructors protect invariants
-
-An **invariant** is a rule that must *always* be true for a valid object: "the balance is never negative", "width and height are positive", "begin is not after end". The constructor is where invariants are first established:
+The first place to protect an invariant is the **constructor**, the function that runs automatically when an object is created. It has the same name as the class and no return type:
 
 ```cpp
 #include <iostream>
@@ -436,333 +449,11 @@ int main()
 }
 ```
 
-Throwing from a constructor means the object is **never created**. So there's no such thing as a half-valid `Rectangle` floating around.
-
-### explicit: no surprise conversions
-
-A constructor with one parameter can be used by the compiler for **automatic conversions**, which sometimes leads to surprises:
-
-```cpp
-class Meters
-{
-public:
-    explicit Meters(double value) : value_{value} {}
-    double value() const { return value_; }
-
-private:
-    double value_;
-};
-
-void run(Meters distance) { (void)distance; }
-
-int main()
-{
-    run(Meters{5.0});   // clear and intentional
-    // run(5.0);        // error thanks to 'explicit': 5.0 of what? meters? feet?
-}
-```
-
-> 💡 Rule of thumb: mark single-argument constructors `explicit` unless you really want implicit conversion.
-
-## 5. Member initializer lists
-
-The part after the colon in a constructor is the **member initializer list**:
-
-```cpp
-Point(int x, int y) : x_{x}, y_{y} {}
-//                  ^^^^^^^^^^^^^^ member initializer list
-```
-
-Why not just assign in the body?
-
-```cpp
-Point(int x, int y)
-{
-    x_ = x;   // works, but...
-    y_ = y;
-}
-```
-
-Because by the time the body runs, **every member has already been created**. Assigning in the body means "create it with a default value, then overwrite it". The initializer list creates each member **directly with the right value**. For an `int` the difference is tiny, but for a `std::string` or a vector it avoids wasted work.
-
-More importantly, some members **can't** be assigned later, so they **must** be set in the initializer list:
-
-- `const` members
-- reference members (`int&`)
-- members whose type has no default constructor
-- base classes (see section 10)
-
-```cpp
-#include <iostream>
-#include <string>
-#include <utility>
-
-class Config
-{
-public:
-    Config(std::string name, int version, int& counter)
-        : name_{std::move(name)}, version_{version}, counter_{counter}
-    {
-        ++counter_;
-    }
-
-    void print() const { std::cout << name_ << " v" << version_ << '\n'; }
-
-private:
-    std::string name_;
-    const int version_;   // const: must be set in the initializer list
-    int& counter_;        // reference: must be set in the initializer list
-};
-
-int main()
-{
-    int configs_created = 0;
-    Config c("app", 3, configs_created);
-    c.print();                               // app v3
-    std::cout << configs_created << '\n';    // 1
-}
-```
-
-### Watch the order!
-
-Members are always initialized **in the order they are declared in the class**, *not* in the order you write them in the list:
-
-```cpp
-#include <iostream>
-
-class Example
-{
-public:
-    Example() : b_{2}, a_{b_ + 1} {}   // looks like b_ is set first... it isn't!
-
-    void print() const { std::cout << a_ << ' ' << b_ << '\n'; }
-
-private:
-    int a_;   // declared first, so initialized first: uses b_ before b_ has a value!
-    int b_;
-};
-```
-
-Here `a_` is initialized first and reads `b_`, which doesn't have a value yet: undefined behavior. Compilers warn about this (`-Wall` on GCC/Clang). **Always write the initializer list in declaration order.**
-
-## 6. Destructors: cleaning up automatically
-
-A **destructor** runs **automatically when an object is destroyed**. Its name is the class name with a tilde (`~`) in front. It has no parameters and no return type, and there's only one per class.
-
-For a local object, "destroyed" means "goes out of scope" (reaches the closing `}`):
-
-```cpp
-#include <iostream>
-
-class Trace
-{
-public:
-    explicit Trace(const char* name) : name_{name} { std::cout << "construct " << name_ << '\n'; }
-    ~Trace() { std::cout << "destroy " << name_ << '\n'; }
-
-private:
-    const char* name_;
-};
-
-int main()
-{
-    Trace a("A");
-    Trace b("B");
-    std::cout << "end of main\n";
-}   // destructors run here
-```
-
-Output:
-
-```text
-construct A
-construct B
-end of main
-destroy B
-destroy A
-```
-
-Notice the order: **objects are destroyed in reverse order of creation**. `B` was built on top of `A`, so it's taken down first.
-
-### Why this matters: RAII
-
-Destructors are how C++ cleans up resources: memory, files, locks, network connections. The pattern is:
-
-- the **constructor acquires** the resource,
-- the **destructor releases** it.
-
-Because the destructor runs automatically (even when an exception is thrown), cleanup can never be forgotten. This idea is called **RAII**, and it's covered in depth in the [RAII article](/blog/raii-cpp) of this series.
-
-```cpp
-#include <iostream>
-#include <string>
-
-class FileHandle
-{
-public:
-    explicit FileHandle(const std::string& name) : name_{name}
-    {
-        std::cout << "opening " << name_ << '\n';   // acquire
-    }
-
-    ~FileHandle()
-    {
-        std::cout << "closing " << name_ << '\n';   // release, automatically
-    }
-
-private:
-    std::string name_;
-};
-
-int main()
-{
-    FileHandle file("data.txt");
-    std::cout << "working with the file...\n";
-}   // "closing data.txt" happens here, guaranteed
-```
-
-> 💡 In practice, most of your classes won't need a destructor at all. If your members are things like `std::string`, `std::vector` and `std::unique_ptr`, they already clean up after themselves. Write a destructor only for a class that directly owns a raw resource.
-
-## 7. = default and = delete
-
-The compiler can write some special member functions for you automatically: the default constructor, the destructor, and the copy and move operations. Modern C++ lets you control this explicitly.
-
-### = default: "please generate the normal version"
-
-```cpp
-class Settings
-{
-public:
-    Settings() = default;   // use the compiler's version (with the defaults below)
-
-private:
-    int width_{800};
-    int height_{600};
-    bool fullscreen_{false};
-};
-
-int main()
-{
-    Settings s;
-    (void)s;
-}
-```
-
-It says clearly: "I know this exists, and the standard behavior is what I want."
-
-### = delete: "this operation is forbidden"
-
-Some objects should **never be copied**. Think of an object that represents a unique open file or a network connection: two copies would both try to close the same thing. `= delete` turns copying into a compile error:
-
-```cpp
-#include <iostream>
-
-class UniqueResource
-{
-public:
-    UniqueResource() = default;
-
-    UniqueResource(const UniqueResource&) = delete;              // no copy construction
-    UniqueResource& operator=(const UniqueResource&) = delete;   // no copy assignment
-
-    void use() const { std::cout << "using the resource\n"; }
-};
-
-int main()
-{
-    UniqueResource r;
-    r.use();
-    // UniqueResource copy = r;   // error: copying is deleted
-}
-```
-
-The compiler now stops anyone who tries, with a clear message. That's far better than a crash at run time.
-
-> 💡 The special member functions are a family: destructor, copy constructor, copy assignment, move constructor and move assignment. If you write or delete one of them, think about the others too. The best case is the **Rule of Zero**: write none of them, and let your members (strings, vectors, smart pointers) handle everything.
-
-## 8. A first look at copy and move
-
-Objects can be **copied** and **moved**.
-
-**Copying** creates a new, independent object with the same value:
-
-```cpp
-#include <iostream>
-#include <string>
-
-class Book
-{
-public:
-    explicit Book(std::string title) : title_{std::move(title)} {}
-    void set_title(std::string title) { title_ = std::move(title); }
-    void print() const { std::cout << title_ << '\n'; }
-
-private:
-    std::string title_;
-};
-
-int main()
-{
-    Book a("Modern C++");
-    Book b = a;              // copy: b gets its own string
-    b.set_title("Changed");
-
-    a.print();   // Modern C++ (unchanged)
-    b.print();   // Changed
-}
-```
-
-**Moving** creates a new object by **taking over** the resources of an old one that's no longer needed. Instead of copying a million characters, the new string simply takes the old string's memory:
-
-```cpp
-#include <iostream>
-#include <string>
-#include <utility>
-
-int main()
-{
-    std::string a = "a very long text that would be expensive to copy...";
-    std::string b = std::move(a);   // b takes a's memory; no characters are copied
-
-    std::cout << "b = " << b << '\n';
-    std::cout << "a is now " << (a.empty() ? "empty" : "not empty") << '\n';   // usually empty
-}
-```
-
-After a move, the old object is still valid but in an unspecified state (for a string, usually empty). You can give it a new value or let it be destroyed, but don't rely on its old content.
-
-Some types can be **moved but not copied**. That's how `std::unique_ptr` works: there's only ever one owner, but ownership can be handed over:
-
-```cpp
-class MoveOnly
-{
-public:
-    MoveOnly() = default;
-
-    MoveOnly(const MoveOnly&) = delete;              // no copying
-    MoveOnly& operator=(const MoveOnly&) = delete;
-
-    MoveOnly(MoveOnly&&) = default;                  // moving is fine
-    MoveOnly& operator=(MoveOnly&&) = default;
-};
-
-int main()
-{
-    MoveOnly a;
-    MoveOnly b = static_cast<MoveOnly&&>(a);   // same as std::move(a)
-    (void)b;
-}
-```
-
-Copy and move semantics are a big topic of their own; for now, remember: **copy duplicates, move transfers**.
-
-## 9. Encapsulation: making classes hard to misuse
-
-**Encapsulation** means hiding the inner details of a class behind a well-designed interface. It's not secrecy for its own sake. It's about **protecting the rules** of the class, so that it's always in a valid state no matter how it's used.
+The part after the colon is the **member initializer list**: it gives the members their starting values. Throwing from a constructor means the object is **never created**. So there's no such thing as a half-valid `Rectangle` floating around.
 
 ### Protect your invariants
 
-Here's a weak design:
+A valid start isn't enough: the object also has to *stay* valid. Here's a weak design:
 
 ```cpp
 class Percentage
@@ -809,6 +500,8 @@ int main()
 ```
 
 Whether out-of-range values should be **clamped** (as here) or **rejected** with an exception or an error result is a design choice. What matters is that the class decides, in one place, and nobody can bypass it.
+
+> 💡 The `explicit` keyword stops the compiler from silently turning a plain `int` into a `Percentage`. Use it on constructors that take a single argument.
 
 ### Offer operations, not raw data
 
@@ -866,11 +559,24 @@ There's no `set_balance()`. You can't put the account into a nonsense state, bec
 - **Const-correct.** Reading functions are `const`; only changing functions aren't.
 - **Complete objects only.** Required data comes through the constructor, so objects are never half-built.
 - **Failures are visible.** Return `bool`, `std::optional`, `std::expected`, or throw, but never fail silently.
-- **Dangerous operations are impossible.** Delete what shouldn't be done (`= delete`), hide what shouldn't be touched (`private`).
+- **Dangerous operations are impossible.** Hide what shouldn't be touched (`private`), and don't offer what shouldn't be done.
 
 > **The goal of encapsulation:** make the right way easy and the wrong way impossible (or at least hard).
 
-## 10. Inheritance
+### Abstraction vs. encapsulation
+
+These two are easy to mix up, because both of them hide something. The difference is *what* they hide, and *why*:
+
+| | Abstraction | Encapsulation |
+|---|---|---|
+| Hides | complexity | data |
+| Question | *What* can this object do? | *Who* may change its data? |
+| Goal | easy to use | hard to misuse |
+| Tools in C++ | public functions, abstract classes | classes, `private`, `protected` |
+
+`CoffeeMachine` is mostly about abstraction: one button instead of three steps. `BankAccount` is mostly about encapsulation: nobody can touch `balance_` directly. Good classes usually do both.
+
+## 6. Inheritance
 
 **Inheritance** lets you create a new class (the **derived** class) based on an existing one (the **base** class). The derived class gets all the base class's members, and can add its own.
 
@@ -909,8 +615,8 @@ int main()
 A few things to notice:
 
 - `class Dog : public Animal` means "Dog is a kind of Animal". Use **`public`** inheritance for this; it's by far the most common form.
-- The derived class's constructor must construct the base part, in its **initializer list**: `: Animal{std::move(name)}`.
-- `Dog` can't touch `Animal`'s **private** members directly (it uses the public `name()` instead). If you want derived classes (but nobody else) to access something, there's a third access level: **`protected`**.
+- The derived class's constructor must construct the base part, in its **initializer list**: `: Animal{std::move(name)}`. (`std::move` hands the string over instead of copying it.)
+- `Dog` can't touch `Animal`'s **private** members directly (it uses the public `name()` instead). If `Animal` wanted to share something with derived classes but nobody else, it would make it **`protected`** (section 3).
 
 ### The "is-a" test
 
@@ -919,9 +625,9 @@ Public inheritance means **"is-a"**: a `Dog` *is an* `Animal`. Anywhere an `Anim
 Before inheriting, say the sentence out loud:
 
 - "A dog **is an** animal." ✅ Inheritance fits.
-- "A car **is an** engine." ❌ No! A car **has an** engine. That's composition (section 13).
+- "A car **is an** engine." ❌ No! A car **has an** engine. That's composition (section 9).
 
-## 11. Virtual functions and polymorphism
+## 7. Polymorphism and virtual functions
 
 Inheritance becomes really powerful with **virtual functions**. A virtual function can be **overridden** by a derived class, and when you call it through a reference or pointer to the base class, **the derived version runs**.
 
@@ -983,6 +689,8 @@ The loop only knows about `Shape`. It has no idea circles and squares exist. Yet
 
 Why is that useful? Because you can add a `Triangle` tomorrow **without changing the loop**, or any other code that works with `Shape`s. The code that *uses* shapes is separated from the code that *defines* them.
 
+This is **run-time polymorphism**: the right function is chosen while the program runs. C++ also has **compile-time polymorphism**, where the compiler chooses: function overloading (same name, different parameters) and [templates](/blog/templates-cpp). In OOP, "polymorphism" usually means the run-time kind.
+
 > 💡 Behind the scenes, each object with virtual functions carries a hidden pointer to a table of its class's functions (the *vtable*). A virtual call looks up the right function in that table at run time. It's a tiny cost, and it's why non-virtual functions are the default in C++.
 
 ### override: let the compiler check you
@@ -1040,7 +748,7 @@ You can also mark a single function `final` (`void draw() const final;`) to stop
 
 ### The virtual destructor rule
 
-If a class is meant to be used polymorphically (it has virtual functions and you'll delete derived objects through a base pointer), **its destructor must be virtual**:
+A **destructor** (`~Base()`) runs automatically when an object is destroyed and cleans up after it. If a class is meant to be used polymorphically (it has virtual functions and you'll delete derived objects through a base pointer), **its destructor must be virtual**:
 
 ```cpp
 #include <iostream>
@@ -1066,9 +774,9 @@ int main()
 
 Without `virtual` on `~Base()`, deleting a `Derived` through a `Base*` is undefined behavior, and in practice usually only `~Base` runs, so the derived part is never cleaned up. One word fixes it.
 
-> **Rule:** a base class with virtual functions gets a virtual destructor. `virtual ~Base() = default;` is enough.
+> **Rule:** a base class with virtual functions gets a virtual destructor. `virtual ~Base() = default;` is enough (`= default` asks the compiler to write the normal version).
 
-## 12. Abstract classes: pure interfaces
+## 8. Abstract classes: pure interfaces
 
 Sometimes the base class has no sensible default. What's the area of a generic "shape"? Rather than returning a fake `0.0`, you can make the function **pure virtual** with `= 0`:
 
@@ -1131,9 +839,9 @@ A class with at least one pure virtual function is **abstract**:
 - Every derived class **must** implement the pure virtual functions (or it's abstract too).
 - You **can** use pointers and references to it, which is the whole point.
 
-An abstract class with only pure virtual functions is an **interface**: a contract that says "anything that claims to be a `Shape` can tell you its area". Code like `total_area` depends only on that contract, never on concrete classes.
+An abstract class with only pure virtual functions is an **interface**: a contract that says "anything that claims to be a `Shape` can tell you its area". Code like `total_area` depends only on that contract, never on concrete classes. This is the abstraction from section 4 in its purest form: all *what*, no *how*.
 
-## 13. Composition vs. inheritance
+## 9. Composition vs. inheritance
 
 Inheritance is powerful, but it's often overused. The alternative is **composition**: building a class *out of* other objects, by making them members.
 
@@ -1244,16 +952,13 @@ This uses both tools where each fits best: **inheritance** for the "is-a" relati
 
 > **Guideline:** prefer composition. Use public inheritance when there's a true "is-a" relationship and you want polymorphism. Keep hierarchies shallow.
 
-## 14. Common mistakes
+## 10. Common mistakes
 
 | Mistake | Why it hurts | Do this instead |
 |---|---|---|
 | Public data members in classes with rules | Anyone can break the invariants | Private data, public operations |
+| `protected` data members | Every derived class can break the invariants | Private data, `protected` functions |
 | Missing `const` on reading functions | Can't use the object through `const&` | Mark every read-only member function `const` |
-| Assigning in the constructor body | Double work; impossible for `const`/reference members | Use the member initializer list |
-| Initializer list in a different order than declarations | Members are initialized in *declaration* order; may read garbage | Keep both in the same order |
-| Expecting a default constructor after writing another one | The compiler stops generating it | Add `ClassName() = default;` |
-| Single-argument constructor without `explicit` | Surprise implicit conversions | Mark it `explicit` |
 | Base class without a virtual destructor | Deleting through a base pointer is undefined behavior | `virtual ~Base() = default;` |
 | Forgetting `override` | A typo silently creates a new function | Always write `override` |
 | Inheriting just to reuse code | Tight coupling, leaks the base's interface | Composition |
@@ -1293,18 +998,14 @@ int main()
 
 Polymorphism only works through **references and pointers**. Copying a derived object into a base-class *value* cuts it down to just the base part.
 
-## 15. Cheat sheet
+## 11. Cheat sheet
 
 - **Class** = your own type: data + functions. **Object** = one instance of it.
 - `class` members are private by default, `struct` members public. Use `struct` for plain data.
+- **`public`**: everyone. **`protected`**: the class and its derived classes. **`private`**: the class only.
 - **Keep data `private`**, expose a small public interface. Mark read-only functions **`const`**.
-- **Constructor**: same name as the class, no return type, makes the object valid. Use the **initializer list** (in declaration order).
-- Writing any constructor removes the implicit default constructor; bring it back with `= default`.
-- Mark single-argument constructors **`explicit`**.
-- **Destructor** (`~Name`): runs automatically, in reverse order of creation. The basis of RAII.
-- **`= default`** asks for the normal version; **`= delete`** forbids an operation (e.g. copying).
-- **Copy** duplicates, **move** transfers. Prefer the **Rule of Zero**.
-- **Encapsulation**: protect invariants, offer meaningful operations, make misuse hard.
+- **Abstraction**: show *what*, hide *how*.
+- **Encapsulation**: protect invariants (starting in the constructor), offer meaningful operations, make misuse hard.
 - **Inheritance** = "is-a". **Composition** = "has-a". Prefer composition.
 - **`virtual`** + **`override`** = polymorphism through references and pointers.
 - Polymorphic base class → **virtual destructor**.
@@ -1313,22 +1014,53 @@ Polymorphism only works through **references and pointers**. Copying a derived o
 
 ## Conclusion
 
-Object-oriented programming in C++ isn't really about syntax. It's about **designing types that protect themselves**. A good class starts every object in a valid state (constructors), keeps it valid no matter how it's used (encapsulation and invariants), and cleans up after itself automatically (destructors). Inheritance and virtual functions add one more tool: the ability to write code against a general interface and let different types plug into it.
+Object-oriented programming in C++ isn't really about syntax. It's about **designing types that protect themselves**. A good class offers a simple interface (abstraction) and keeps every object valid no matter how it's used (encapsulation). Inheritance and virtual functions add one more tool: the ability to write code against a general interface and let different types plug into it (polymorphism).
 
-Modern C++ adds an important dose of restraint. Prefer composition to inheritance. Prefer small interfaces to big ones. Prefer letting members manage themselves (the Rule of Zero) over writing special functions by hand. Use `override`, `final`, `= delete` and `explicit` to let the compiler catch your mistakes.
+Modern C++ adds an important dose of restraint. Prefer composition to inheritance. Prefer small interfaces to big ones. Prefer shallow hierarchies to deep ones. Use `private`, `const`, `override` and `final` to let the compiler catch your mistakes.
 
 If you remember just one question from this post, make it this one: ***"Can someone use my class to create an invalid object?"*** If the answer is no, you've designed a good class.
 
 **Try it yourself:** write a `Temperature` class that stores Kelvin internally, can never go below absolute zero, and offers `celsius()`, `fahrenheit()` and `kelvin()` getters. Then change the internal storage to Celsius, and check that no code using the class needs to change.
 
+### The four principles of OOP, interview-ready
+
+"What are the four principles of OOP?" is a classic interview question. Here's a short answer for each one, with an example you can give.
+
+**1. Abstraction: show what, hide how**
+
+Abstraction means showing only what an object does and hiding how it does it. Users get a simple interface and don't need to know the details behind it. In C++, we do this with public functions and abstract classes.
+
+*Example:* you call `make_coffee()` on a coffee machine without knowing how it heats the water.
+
+**2. Encapsulation: keep the data safe**
+
+Encapsulation means keeping data and the functions that work on it together in one class, and controlling access to that data. In C++, we make the data `private` and let users change it only through public functions, so the object always stays valid.
+
+*Example:* a `BankAccount` offers `deposit()` and `withdraw()`, but nobody can set the balance directly.
+
+**3. Inheritance: build on an existing class**
+
+Inheritance means creating a new class from an existing one. The derived class gets the members of the base class, can add its own, and can override virtual functions. It should describe an "is-a" relationship.
+
+*Example:* a `Dog` is an `Animal`. It can `eat()` like every animal, and it adds its own `bark()`.
+
+**4. Polymorphism: one interface, many behaviors**
+
+Polymorphism means the same function call can do different things depending on the object's real type. In C++, we do this with virtual functions: we call the function through a base class pointer or reference, and the derived class's version runs. Overloading and templates are the compile-time kind of polymorphism.
+
+*Example:* calling `area()` through a `Shape` pointer gives the right result for both a `Circle` and a `Square`.
+
+> 💡 A common follow-up is *"What's the difference between abstraction and encapsulation?"* Short answer: abstraction hides **complexity**, so the class is easy to use. Encapsulation hides **data**, so the class is hard to misuse.
+
 ---
 
-*If you found this useful, share it with someone who's still making every member `public`. Earlier in this series: [RAII in C++](/blog/raii-cpp), which goes deeper into destructors, move semantics and the Rule of Zero, and [C++ Templates](/blog/templates-cpp), the other big way C++ lets you write reusable code.*
+*If you found this useful, share it with someone who's still making every member `public`. Earlier in this series: [Special Member Functions and Rule of 0-3-5](/blog/special-member-functions-cpp), which covers constructors, destructors, copying and moving, and [RAII in C++](/blog/raii-cpp), which shows how classes manage resources. Related: [C++ Templates](/blog/templates-cpp), the other big way C++ lets you write reusable code.*
 
 ### Further reading
 
 - [Classes on cppreference](https://en.cppreference.com/w/cpp/language/classes)
-- [Constructors and member initializer lists on cppreference](https://en.cppreference.com/w/cpp/language/constructor)
+- [Access specifiers on cppreference](https://en.cppreference.com/w/cpp/language/access)
 - [Virtual functions on cppreference](https://en.cppreference.com/w/cpp/language/virtual)
+- [Abstract classes on cppreference](https://en.cppreference.com/w/cpp/language/abstract_class)
 - [C++ Core Guidelines: Classes and class hierarchies](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-class)
 - [C++ Core Guidelines: C.35, a base class destructor should be public and virtual, or protected and non-virtual](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-dtor-virtual)
